@@ -1,0 +1,81 @@
+
+
+> web@0.1.0 build
+> next build
+
+[1G[0K[1m[38;2;173;127;168m▲ Next.js 16.1.6[39m[22m (Turbopack)
+- Environments: .env
+- Experiments (use with caution):
+  · clientTraceMetadata
+
+[33m[1m⚠[22m[39m The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+[37m[1m [22m[39m Creating an optimized production build ...
+
+> Build error occurred
+Error: Turbopack build failed with 2 errors:
+./packages/db/index.ts:1:1
+[1m[31mModule not found[39m[22m: Can't resolve [32m'@prisma/client'[39m
+[0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mPrismaClient[39m[33m,[39m [33mPrisma[39m } [36mfrom[39m [32m"@prisma/client"[39m[33m;[39m
+ [90m   |[39m [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 2 |[39m
+ [90m 3 |[39m console[33m.[39mlog([32m'Initializing Prisma Client...'[39m)[33m;[39m
+ [90m 4 |[39m console[33m.[39mlog([32m'ENV DB URL:'[39m[33m,[39m process[33m.[39menv[33m.[39m[33mDATABASE_URL[39m [33m?[39m [32m'FOUND'[39m [33m:[39m [32m'MISSING'[39m)[33m;[39m[0m
+
+
+
+Import traces:
+  #1 [App Route]:
+    ./packages/db/index.ts
+    ./apps/web/src/app/api/newsletter/subscribe/route.ts
+
+  #2 [Server Component]:
+    ./packages/db/index.ts
+    ./apps/web/src/app/dashboard/[orgId]/settings/page.tsx
+
+  #3 [Server Component]:
+    ./packages/db/index.ts
+    ./apps/web/src/lib/actions/post.ts
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./packages/db/index.ts:62:1
+[1m[31mModule not found[39m[22m: Can't resolve [32m'@prisma/client'[39m
+[0m [90m 60 |[39m }
+ [90m 61 |[39m
+[31m[1m>[22m[39m[90m 62 |[39m [36mexport[39m [33m*[39m [36mfrom[39m [32m"@prisma/client"[39m[33m;[39m
+ [90m    |[39m [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 63 |[39m
+ [90m 64 |[39m [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m!==[39m [32m"production"[39m) globalThis[33m.[39mprismaGlobal [33m=[39m db[33m;[39m
+ [90m 65 |[39m[0m
+
+
+
+Import traces:
+  #1 [App Route]:
+    ./packages/db/index.ts
+    ./apps/web/src/app/api/newsletter/subscribe/route.ts
+
+  #2 [Server Component]:
+    ./packages/db/index.ts
+    ./apps/web/src/app/dashboard/[orgId]/settings/page.tsx
+
+  #3 [Server Component]:
+    ./packages/db/index.ts
+    ./apps/web/src/lib/actions/post.ts
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+    at <unknown> (./packages/db/index.ts:1:1)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    at <unknown> (./packages/db/index.ts:62:1)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+[1G[0K⠙[1G[0K[1mnpm[22m [31merror[39m Lifecycle script `build` failed with error:
+[1G[0K⠙[1G[0K[1mnpm[22m [31merror[39m [94mcode[39m [33m1[39m
+[1G[0K⠙[1G[0K[1mnpm[22m [31merror[39m [94mpath[39m /home/biezz/Documents/project/website/blog/apps/web
+[1G[0K⠙[1G[0K[1mnpm[22m [31merror[39m [94mworkspace[39m web@0.1.0
+[1G[0K⠙[1G[0K[1mnpm[22m [31merror[39m [94mlocation[39m /home/biezz/Documents/project/website/blog/apps/web
+[1G[0K⠙[1G[0K[1mnpm[22m [31merror[39m command failed
+[1G[0K⠙[1G[0K[1mnpm[22m [31merror[39m [94mcommand[39m sh -c next build
+[1G[0K⠙[1G[0K

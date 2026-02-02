@@ -1,0 +1,104 @@
+openapi: 3.0.0
+info:
+  title: SaaS Blog Platform API
+  description: API for managing custom domains, posts, and sites in the SaaS Blog Platform.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Local Development Server
+  - url: https://app.yourdomain.com
+    description: Production Server
+
+paths:
+  /api/domain:
+    post:
+      summary: Add a custom domain
+      description: Verifies and registers a new custom domain for a site.
+      tags:
+        - Domains
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - domain
+                - siteId
+              properties:
+                domain:
+                  type: string
+                  example: blog.example.com
+                siteId:
+                  type: string
+                  example: clq2...
+      responses:
+        '200':
+          description: Domain verified and added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  valid:
+                    type: boolean
+        '400':
+          description: Invalid domain or verification failed
+
+  /api/sites:
+    post:
+      summary: Create a new site
+      tags:
+        - Sites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - subdomain
+              properties:
+                name:
+                  type: string
+                subdomain:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '200':
+          description: Site created successfully
+
+  /api/posts:
+    post:
+      summary: Create a new post
+      tags:
+        - Posts
+      responses:
+        '200':
+          description: Post created
+    get:
+      summary: Get posts for a site
+      tags:
+        - Posts
+      parameters:
+        - in: query
+          name: siteId
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: List of posts
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []

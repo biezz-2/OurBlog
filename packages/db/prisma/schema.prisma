@@ -1,0 +1,242 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Global User (Synced from Clerk)
+model User {
+  id        String   @id // Clerk User ID
+  email     String   @unique
+  name      String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members  Member[]
+  posts    Post[]
+  comments Comment[]
+}
+
+model Comment {
+  id      String  @id @default(cuid())
+  content String
+  isSpam  Boolean @default(false)
+
+  // Context
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  // Threading
+  parentId String?
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId])
+  @@index([postId, createdAt]) // Optimization for fetching comments by recency
+  @@index([authorId])
+  @@index([parentId])
+}
+
+// Organization (Synced from Clerk Org)
+// Note: In SaaS, we treat Clerk Org as the source of truth for ID/Slug/Name
+// But we replicate here for relation integrity and caching.
+model Organization {
+  id        String   @id // Clerk Org ID
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  siteConfig   SiteConfig?
+  members      Member[]
+  posts        Post[]
+  categories   Category[]
+  tags         Tag[]
+  media        Media[]
+  subscription Subscription?
+  usage        Usage?
+  subscribers  Subscriber[]
+}
+
+// Member Roles for SaaS
+model Member {
+  id        String   @id @default(cuid())
+  userId    String
+  orgId     String
+  role      Role     @default(VIEWER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, orgId])
+  @@index([orgId])
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+model SiteConfig {
+  id           String       @id @default(cuid())
+  orgId        String       @unique
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  subdomain    String? @unique
+  customDomain String? @unique
+
+  name         String
+  description  String?
+  logoUrl      String?
+  faviconUrl   String?
+  primaryColor String  @default("#000000")
+  ogImageUrl   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Post {
+  id           String       @id @default(cuid())
+  orgId        String
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  title   String
+  slug    String
+  content Json? // TipTap JSON
+  html    String? // Rendered HTML
+  image   String?
+
+  status PostStatus @default(DRAFT)
+
+  authorId String
+  author   User      @relation(fields: [authorId], references: [id])
+  comments Comment[]
+
+  seoTitle       String?
+  seoDescription String?
+
+  categories Category[]
+  tags       Tag[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([orgId, slug])
+  @@index([orgId, createdAt])
+  @@index([orgId, status, createdAt]) // Optimization for "Recent Published Posts"
+}
+
+model Category {
+  id           String       @id @default(cuid())
+  orgId        String
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  name  String
+  slug  String
+  posts Post[]
+
+  @@unique([orgId, slug])
+  @@index([orgId])
+}
+
+model Tag {
+  id           String       @id @default(cuid())
+  orgId        String
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  name  String
+  slug  String
+  posts Post[]
+
+  @@unique([orgId, slug])
+  @@index([orgId])
+}
+
+model Media {
+  id           String       @id @default(cuid())
+  orgId        String
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  url      String
+  key      String // R2/S3 Key
+  type     String // image/png etc
+  size     Int
+  filename String
+
+  createdAt DateTime @default(now())
+
+  @@index([orgId])
+}
+
+model Subscription {
+  id           String       @id @default(cuid())
+  orgId        String       @unique
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  stripeCustomerId       String?   @unique
+  stripeSubscriptionId   String?   @unique
+  stripePriceId          String?
+  stripeCurrentPeriodEnd DateTime?
+
+  plan Plan @default(FREE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Usage {
+  id           String       @id @default(cuid())
+  orgId        String       @unique
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  postsCount    Int    @default(0)
+  mediaStorage  BigInt @default(0)
+  bandwidthUsed BigInt @default(0)
+
+  updatedAt DateTime @updatedAt
+}
+
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Subscriber {
+  id           String           @id @default(cuid())
+  email        String
+  orgId        String
+  organization Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  status       SubscriberStatus @default(SUBSCRIBED)
+  token        String           @default(cuid())
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([orgId, email])
+  @@index([orgId])
+}
+
+enum SubscriberStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+}
