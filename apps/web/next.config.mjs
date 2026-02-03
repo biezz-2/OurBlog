@@ -22,6 +22,7 @@ const nextConfig = {
     ],
     formats: ['image/avif', 'image/webp'],
   },
+  allowedDevOrigins: ['localhost:3000', '192.168.101.21:3000'],
   async headers() {
     return [
       {

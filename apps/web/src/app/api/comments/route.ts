@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@repo/db";
 import { currentUser } from "@clerk/nextjs/server";
 import { z } from "zod";
-import { detectSpam, checkRateLimit } from "@/lib/security";
+import { laravelClient, getLaravelAuthHeaders } from "@/lib/laravel-client";
 
 export const dynamic = 'force-dynamic';
 
@@ -16,47 +15,32 @@ const createCommentSchema = z.object({
 export async function POST(req: NextRequest) {
   try {
     const user = await currentUser();
+
     if (!user) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-
-
-// ... inside POST ...
-
     const json = await req.json();
     const body = createCommentSchema.parse(json);
 
-    // 1. Rate Limiting
-    const params = await checkRateLimit(user.id);
-    if (!params) {
-      return new NextResponse("Too Many Requests", { status: 429 });
+    // Call Laravel API
+    try {
+        const response = await laravelClient.post(`/posts/${body.postId}/comments`, {
+            content: body.content,
+            parent_id: body.parentId,
+            // If logged in
+            author_id: user.id
+        }, {
+            headers: getLaravelAuthHeaders(user.id)
+        });
+
+        return NextResponse.json(response.data);
+    } catch (apiError: any) {
+        console.error("[LARAVEL_API_ERROR]", apiError.response?.data || apiError.message);
+        return new NextResponse(apiError.response?.data?.message || "Failed to post comment", { 
+            status: apiError.response?.status || 500 
+        });
     }
-
-    // 2. Spam Detection
-    const isSpam = detectSpam(body.content);
-
-    // Create the comment
-    const comment = await db.comment.create({
-      data: {
-        content: body.content,
-        postId: body.postId,
-        parentId: body.parentId,
-        authorId: user.id,
-        isSpam: isSpam
-      },
-      include: {
-        author: {
-          select: {
-            id: true,
-            name: true,
-            avatarUrl: true,
-          }
-        }
-      }
-    });
-
-    return NextResponse.json(comment);
   } catch (error) {
     if (error instanceof z.ZodError) {
       return new NextResponse("Invalid Payload", { status: 400 });
@@ -75,33 +59,16 @@ export async function GET(req: NextRequest) {
       return new NextResponse("Missing postId", { status: 400 });
     }
 
-    // Fetch flat list of comments
-    // We will build the tree on the client side usually, OR here.
-    // For simplicity and standard patterns, returning flat list with parentId is often easier for virtualization,
-    // but user requested "nested replies".
-    // A flat list with `parentId` IS a tree structure serialized.
-    // We sort by createdAt ASC generally for threads.
-
-    const comments = await db.comment.findMany({
-      where: {
-        postId: postId,
-        isSpam: false, // Filter spam
-      },
-      include: {
-        author: {
-          select: {
-            id: true,
-            name: true,
-            avatarUrl: true,
-          }
-        }
-      },
-      orderBy: {
-        createdAt: "asc"
-      }
-    });
-
-    return NextResponse.json(comments);
+    // Proxy to Laravel
+    try {
+        const response = await laravelClient.get(`/posts/${postId}/comments`);
+        // Laravel returns { data: [...] } if using Resources or just the array
+        // My CommentController returns the collection directly for now
+        return NextResponse.json(response.data);
+    } catch (apiError: any) {
+        console.error("[LARAVEL_API_ERROR]", apiError.response?.data || apiError.message);
+        return new NextResponse("Failed to fetch comments", { status: 500 });
+    }
 
   } catch (error) {
     console.error("[COMMENTS_GET]", error);

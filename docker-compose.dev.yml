@@ -1,0 +1,156 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: blogspace-postgres
+    environment:
+      POSTGRES_DB: blogspace
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: blogspace-redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Meilisearch
+  meilisearch:
+    image: getmeili/meilisearch:v1.6
+    container_name: blogspace-meilisearch
+    environment:
+      MEILI_ENV: development
+      MEILI_MASTER_KEY: masterKey
+    ports:
+      - '7700:7700'
+    volumes:
+      - meilisearch_data:/meili_data
+
+  # API Gateway
+  gateway:
+    build:
+      context: ./apps/gateway
+      dockerfile: Dockerfile
+    container_name: blogspace-gateway
+    ports:
+      - '3001:3001'
+    environment:
+      PORT: 3001
+      CONTENT_SERVICE_URL: http://content-service:3002
+      AUTH_SERVICE_URL: http://auth-service:3003
+      SEARCH_SERVICE_URL: http://search-service:3004
+    depends_on:
+      - auth-service
+      - content-service
+    restart: unless-stopped
+
+  # Auth Service
+  auth-service:
+    build:
+      context: ./apps/auth-service
+      dockerfile: Dockerfile
+    container_name: blogspace-auth
+    ports:
+      - '3003:3003'
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/blogspace
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Content Service
+  content-service:
+    build:
+      context: ./apps/content-service
+      dockerfile: Dockerfile
+    container_name: blogspace-content
+    ports:
+      - '3002:3002'
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/blogspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Next.js Frontend
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: blogspace-web
+    ports:
+      - '3000:3000'
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/blogspace
+    depends_on:
+      - gateway
+    restart: unless-stopped
+
+  search-service:
+    build:
+      context: ./apps/search-service
+      target: development
+    ports:
+      - "3004:3004"
+    environment:
+      - PORT=3004
+      - MEILI_HOST=http://meilisearch:7700
+      - MEILI_MASTER_KEY=masterKey
+    depends_on:
+      - meilisearch
+    volumes:
+      - ./apps/search-service:/app
+      - /app/node_modules
+    networks:
+      - blog-network
+
+  queue-service:
+    build:
+      context: ./apps/queue-service
+    ports:
+      - "3005:3005"
+    environment:
+      - PORT=3005
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    volumes:
+      - ./apps/queue-service:/app
+      - /app/node_modules
+    networks:
+      - blog-network
+
+networks:
+  blog-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  meali_data:
+  meilisearch_data:

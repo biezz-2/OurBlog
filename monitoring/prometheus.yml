@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Scrape Gateway metrics
+  - job_name: 'gateway'
+    static_configs:
+      - targets: ['gateway:8080']
+    metrics_path: '/metrics'
+
+  # Add more services as they become available
+  # - job_name: 'cms-service'
+  #   static_configs:
+  #     - targets: ['cms-service:8001']

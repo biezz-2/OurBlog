@@ -9,7 +9,12 @@ import {
   Settings, 
   CreditCard, 
   Users,
-  ShieldAlert
+  ShieldAlert,
+  MessageSquare,
+  Flag,
+  Database,
+  Image,
+  Wrench
 } from 'lucide-react'
 
 export function DashboardNav() {
@@ -31,16 +36,40 @@ export function DashboardNav() {
       active: pathname.includes(`/dashboard/${orgId}/posts`),
     },
     {
-      href: `/dashboard/${orgId}/settings`,
-      label: 'Generals',
-      icon: Settings,
-      active: pathname === `/dashboard/${orgId}/settings`,
+      href: `/dashboard/${orgId}/media`,
+      label: 'Media',
+      icon: Image,
+      active: pathname.includes(`/dashboard/${orgId}/media`),
     },
     {
-      href: `/dashboard/${orgId}/settings/members`,
-      label: 'Members',
+      href: `/dashboard/${orgId}/comments`,
+      label: 'Comments',
+      icon: MessageSquare,
+      active: pathname.includes(`/dashboard/${orgId}/comments`),
+    },
+    {
+      href: `/dashboard/${orgId}/users`,
+      label: 'Users',
       icon: Users,
-      active: pathname === `/dashboard/${orgId}/settings/members`,
+      active: pathname.includes(`/dashboard/${orgId}/users`),
+    },
+    {
+      href: `/dashboard/${orgId}/moderation`,
+      label: 'Moderation',
+      icon: Flag,
+      active: pathname.includes(`/dashboard/${orgId}/moderation`),
+    },
+    {
+      href: `/dashboard/${orgId}/system`,
+      label: 'System',
+      icon: Database,
+      active: pathname.includes(`/dashboard/${orgId}/system`),
+    },
+    {
+      href: `/dashboard/${orgId}/settings`,
+      label: 'Settings',
+      icon: Settings,
+      active: pathname === `/dashboard/${orgId}/settings`,
     },
     {
       href: `/dashboard/${orgId}/settings/billing`,

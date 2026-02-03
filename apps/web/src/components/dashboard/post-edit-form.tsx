@@ -2,16 +2,23 @@
 
 import { useState } from 'react'
 import { updatePost } from '@/lib/actions/post'
-import Editor from '@/components/editor/tiptap-editor'
+import { AdvancedEditor } from '@/components/editor/advanced-editor'
 import { useRouter } from 'next/navigation'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { toast } from 'sonner'
+import { Loader2 } from 'lucide-react'
 
 interface PostEditFormProps {
   post: {
     id: string
     title: string
-    content?: unknown // Json type handled as unknown in params
+    content?: unknown 
     html: string | null
-    seoDescription: string | null // Mapped from DB
+    seoDescription: string | null 
     slug: string
     published: boolean
   }
@@ -20,7 +27,8 @@ interface PostEditFormProps {
 export default function PostEditForm({ post }: PostEditFormProps) {
   const router = useRouter()
   const [isPending, setIsPending] = useState(false)
-  const [content, setContent] = useState(post.html || '') // Use HTML content
+  const [content, setContent] = useState(post.html || '') 
+  const [published, setPublished] = useState(post.published)
   
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,74 +36,74 @@ export default function PostEditForm({ post }: PostEditFormProps) {
     
     const formData = new FormData(event.currentTarget)
     formData.set('content', content)
+    formData.set('published', published.toString())
     
     const result = await updatePost(post.id, formData)
     
     if (result.success) {
+       toast.success('Post updated successfully')
        router.refresh()
     } else {
-       alert('Something went wrong')
+       toast.error(result.error || 'Something went wrong')
     }
     setIsPending(false)
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <div className="grid gap-2">
-        <label htmlFor="title" className="text-sm font-medium">Title</label>
-        <input 
-          name="title" 
-          id="title" 
-          defaultValue={post.title} 
-          className="border rounded px-3 py-2 w-full dark:bg-neutral-900 dark:border-neutral-800"
-          required
-        />
-      </div>
-      
-      <div className="grid gap-2">
-         <label htmlFor="slug" className="text-sm font-medium">Slug</label>
-         <input 
-           name="slug" 
-           id="slug" 
-           defaultValue={post.slug} 
-           className="border rounded px-3 py-2 w-full dark:bg-neutral-900 dark:border-neutral-800"
-           required
-         />
+    <form onSubmit={onSubmit} className="space-y-6 max-w-4xl">
+      <div className="grid gap-4">
+        <div className="grid gap-2">
+            <Label htmlFor="title">Title</Label>
+            <Input 
+              name="title" 
+              id="title" 
+              defaultValue={post.title} 
+              className="text-lg font-medium"
+              required
+            />
+        </div>
+        
+        <div className="grid gap-2">
+             <Label htmlFor="slug">Slug</Label>
+             <Input 
+               name="slug" 
+               id="slug" 
+               defaultValue={post.slug} 
+               required
+             />
+        </div>
+
+        <div className="grid gap-2">
+             <Label htmlFor="description">Description (SEO)</Label>
+             <Textarea 
+               name="description" 
+               id="description" 
+               defaultValue={post.seoDescription || ''} 
+               rows={3}
+             />
+        </div>
+
+        <div className="grid gap-2">
+            <Label>Content</Label>
+            <AdvancedEditor defaultValue={content} onChange={setContent} />
+        </div>
       </div>
 
-       <div className="grid gap-2">
-         <label htmlFor="description" className="text-sm font-medium">Description</label>
-         <textarea 
-           name="description" 
-           id="description" 
-           defaultValue={post.seoDescription || ''} 
-           className="border rounded px-3 py-2 w-full dark:bg-neutral-900 dark:border-neutral-800"
-           rows={3}
-         />
-      </div>
+      <div className="flex items-center justify-between border-t pt-4">
+          <div className="flex items-center space-x-2">
+              <Switch 
+                  id="published" 
+                  checked={published}
+                  onCheckedChange={setPublished}
+              />
+              <Label htmlFor="published">Published</Label>
+          </div>
 
-      <div className="grid gap-2">
-        <label className="text-sm font-medium">Content</label>
-        <Editor initialContent={content} onChange={setContent} />
+          <Button type="submit" disabled={isPending}>
+            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Save Changes
+          </Button>
       </div>
-
-      <div className="flex items-center gap-2">
-         <label htmlFor="published" className="text-sm font-medium">Published</label>
-         <input 
-            type="checkbox" 
-            name="published" 
-            value="true" 
-            defaultChecked={post.published}
-         />
-      </div>
-
-      <button 
-        type="submit" 
-        disabled={isPending}
-        className="bg-black text-white px-4 py-2 rounded hover:bg-neutral-800 disabled:opacity-50 dark:bg-white dark:text-black"
-      >
-        {isPending ? 'Saving...' : 'Save Changes'}
-      </button>
     </form>
   )
 }

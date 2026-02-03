@@ -7,43 +7,153 @@ generator client {
 }
 
 // Global User (Synced from Clerk)
+// Global User (Synced from Clerk)
+// Global User (Synced from Clerk)
 model User {
-  id        String   @id // Clerk User ID
+  id        Int      @id @default(autoincrement())
+  clerkId   String?  @unique @map("clerk_id")
   email     String   @unique
   name      String?
-  avatarUrl String?
+  avatarUrl String?  @map("avatar_url")
+  password  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  members  Member[]
-  posts    Post[]
-  comments Comment[]
+  members       Member[]
+  posts         Post[]
+  comments      Comment[]
+  notifications Notification[]
+
+  // Social
+  following Follow[]   @relation("UserFollows")
+  followers Follow[]   @relation("UserFollowers")
+  likes     Like[]
+  bookmarks Bookmark[]
 }
 
 model Comment {
-  id      String  @id @default(cuid())
-  content String
-  isSpam  Boolean @default(false)
+  id      String        @id @default(cuid())
+  content String        @db.Text
+  status  CommentStatus @default(PENDING)
+  isSpam  Boolean       @default(false)
+
+  // Guest Info
+  guestName    String?
+  guestEmail   String?
+  guestWebsite String?
 
   // Context
   postId String
   post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
 
-  authorId String
-  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId Int?
+  author   User? @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   // Threading
   parentId String?
   parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies  Comment[] @relation("CommentReplies")
 
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  likes Like[]
+
+  @@index([postId])
+  @@index([postId, createdAt])
+  @@index([authorId])
+  @@index([parentId])
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  SPAM
+  TRASH
+}
+
+model Notification {
+  id     String @id @default(cuid())
+  userId Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type    NotificationType
+  title   String
+  message String
+  link    String? // Action URL
+
+  isRead Boolean   @default(false)
+  readAt DateTime?
+
+  // JSON metadata for flexibility (e.g. actorId, resourceId)
+  data Json?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([postId])
-  @@index([postId, createdAt]) // Optimization for fetching comments by recency
-  @@index([authorId])
-  @@index([parentId])
+  @@index([userId])
+  @@index([userId, isRead])
+}
+
+enum NotificationType {
+  COMMENT_NEW
+  COMMENT_REPLY
+  POST_APPROVED
+  NEW_FOLLOWER
+  SYSTEM
+}
+
+model Follow {
+  id         String @id @default(cuid())
+  followerId Int
+  follower   User   @relation("UserFollows", fields: [followerId], references: [id], onDelete: Cascade)
+
+  // Target: Blog (Organization) OR Author (User)
+  blogId String?
+  blog   Organization? @relation("BlogFollowers", fields: [blogId], references: [id], onDelete: Cascade)
+
+  authorId Int?
+  author   User? @relation("UserFollowers", fields: [authorId], references: [id], onDelete: Cascade)
+
+  createdAt      DateTime      @default(now())
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  organizationId String?
+
+  @@unique([followerId, blogId])
+  @@unique([followerId, authorId])
+}
+
+model Like {
+  id     String @id @default(cuid())
+  userId Int? // Nullable for guest likes (IP based? or just optional) - for now enforce user
+  user   User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postId String?
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  commentId String?
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+}
+
+model Bookmark {
+  id     String @id @default(cuid())
+  userId Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  folder String? // Optional collection/folder name
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
 }
 
 // Organization (Synced from Clerk Org)
@@ -59,18 +169,21 @@ model Organization {
   siteConfig   SiteConfig?
   members      Member[]
   posts        Post[]
+  pages        Page[]
   categories   Category[]
   tags         Tag[]
   media        Media[]
   subscription Subscription?
   usage        Usage?
   subscribers  Subscriber[]
+  followers    Follow[]      @relation("BlogFollowers")
+  follows      Follow[]
 }
 
 // Member Roles for SaaS
 model Member {
   id        String   @id @default(cuid())
-  userId    String
+  userId    Int
   orgId     String
   role      Role     @default(VIEWER)
   createdAt DateTime @default(now())
@@ -116,21 +229,33 @@ model Post {
 
   title   String
   slug    String
+  excerpt String?
   content Json? // TipTap JSON
   html    String? // Rendered HTML
-  image   String?
+
+  featuredImageId String?
+  image           String? // Keep for backward compatibility or simple usage
 
   status PostStatus @default(DRAFT)
 
-  authorId String
-  author   User      @relation(fields: [authorId], references: [id])
-  comments Comment[]
+  publishedAt DateTime?
+
+  authorId  Int
+  author    User       @relation(fields: [authorId], references: [id])
+  comments  Comment[]
+  likes     Like[]
+  bookmarks Bookmark[]
 
   seoTitle       String?
   seoDescription String?
 
   categories Category[]
   tags       Tag[]
+  revisions  PostRevision[]
+
+  seo           Seo?
+  analytics     Analytics[]
+  searchQueries SearchQuery[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -138,6 +263,46 @@ model Post {
   @@unique([orgId, slug])
   @@index([orgId, createdAt])
   @@index([orgId, status, createdAt]) // Optimization for "Recent Published Posts"
+}
+
+model PostRevision {
+  id     String @id @default(cuid())
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  content Json?
+  html    String?
+  title   String?
+  excerpt String?
+
+  createdAt DateTime @default(now())
+
+  @@index([postId])
+}
+
+model Page {
+  id           String       @id @default(cuid())
+  orgId        String
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  title    String
+  slug     String
+  content  Json?
+  html     String?
+  template String? // e.g., "full-width", "sidebar", "landing"
+
+  parentId String?
+  parent   Page?   @relation("PageHierarchy", fields: [parentId], references: [id])
+  children Page[]  @relation("PageHierarchy")
+
+  order Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([orgId, slug])
+  @@index([orgId])
+  @@index([parentId])
 }
 
 model Category {
@@ -174,8 +339,19 @@ model Media {
   url      String
   key      String // R2/S3 Key
   type     String // image/png etc
+  mimeType String?
+
   size     Int
   filename String
+  alt      String?
+  caption  String?
+
+  width  Int?
+  height Int?
+
+  thumbUrl  String?
+  mediumUrl String?
+  largeUrl  String?
 
   createdAt DateTime @default(now())
 
@@ -219,6 +395,7 @@ enum Plan {
 enum PostStatus {
   DRAFT
   PUBLISHED
+  SCHEDULED
   ARCHIVED
 }
 
@@ -239,4 +416,69 @@ model Subscriber {
 enum SubscriberStatus {
   SUBSCRIBED
   UNSUBSCRIBED
+}
+
+// SEO Management
+model Seo {
+  id              String   @id @default(cuid())
+  postId          String?  @unique
+  post            Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  type            String   @default("post") // post, page, home
+  metaTitle       String?
+  metaDescription String?  @db.Text
+  canonicalUrl    String?
+  robots          String   @default("index, follow")
+  ogImage         String?
+  schemaJson      Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([postId])
+}
+
+// URL Redirects
+model Redirect {
+  id        String   @id @default(cuid())
+  fromPath  String   @unique
+  toPath    String
+  type      Int      @default(301) // 301 or 302
+  hits      Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([fromPath])
+}
+
+// Analytics Tracking
+model Analytics {
+  id             String   @id @default(cuid())
+  postId         String?
+  post           Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+  path           String
+  views          Int      @default(0)
+  uniqueVisitors Int      @default(0)
+  device         String?
+  browser        String?
+  country        String?
+  date           DateTime @db.Date
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([postId])
+  @@index([date])
+  @@index([postId, date])
+}
+
+// Search Queries Tracking
+model SearchQuery {
+  id            String   @id @default(cuid())
+  query         String
+  resultsCount  Int
+  clickedPostId String?
+  clickedPost   Post?    @relation(fields: [clickedPostId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([query])
 }

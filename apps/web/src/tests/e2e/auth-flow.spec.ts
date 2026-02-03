@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 
-test('landing page loads and has valid title', async ({ page }) => {
+test('landing page loads and has valid title', async ({ page }: { page: Page }) => {
   await page.goto('/');
   
   // In CI/Dev without valid Clerk Keys, we might see an application error.
@@ -16,7 +16,7 @@ test('landing page loads and has valid title', async ({ page }) => {
   await expect(page).toHaveTitle(/Blog/);
 });
 
-test('login page is accessible', async ({ page }) => {
+test('login page is accessible', async ({ page }: { page: Page }) => {
   await page.goto('/login');
   const content = await page.content();
   

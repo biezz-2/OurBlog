@@ -1,61 +1,51 @@
 "use client";
 
-import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CommentForm } from "./comment-form";
 import { CommentList } from "./comment-list";
+import { CommentForm } from "./comment-form";
 import { CommentWithAuthor } from "./comment-item";
+import { Loader2 } from "lucide-react";
 
 interface CommentThreadProps {
   postId: string;
 }
 
-// Helper to build tree from flat list
-function buildTree(comments: CommentWithAuthor[]) {
-  const map: Record<string, CommentWithAuthor> = {};
-  const roots: CommentWithAuthor[] = [];
-
-  // Init map
-  comments.forEach(c => {
-    map[c.id] = { ...c, replies: [] };
-  });
-
-  // Build tree
-  comments.forEach(c => {
-    if (c.parentId && map[c.parentId]) {
-      map[c.parentId].replies?.push(map[c.id]);
-    } else {
-      roots.push(map[c.id]);
-    }
-  });
-
-  return roots;
-}
-
 export function CommentThread({ postId }: CommentThreadProps) {
-  const { data: rawComments, isLoading } = useQuery({
-    queryKey: ['comments', postId],
+  const { data: comments, isLoading, error } = useQuery<CommentWithAuthor[]>({
+    queryKey: ["comments", postId],
     queryFn: async () => {
       const res = await fetch(`/api/comments?postId=${postId}`);
-      if (!res.ok) throw new Error("Failed to load comments");
-      return res.json() as Promise<CommentWithAuthor[]>;
-    }
+      if (!res.ok) throw new Error("Failed to fetch comments");
+      return res.json();
+    },
   });
 
-  const commentsTree = useMemo(() => {
-    if (!rawComments) return [];
-    return buildTree(rawComments);
-  }, [rawComments]);
+  if (isLoading) {
+    return (
+      <div className="flex justify-center p-8">
+        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
-  if (isLoading) return <div>Loading comments...</div>;
+  if (error) {
+    return (
+      <div className="text-center p-8 text-red-500">
+        Error loading comments. Please try again.
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-10">
-      <h3 className="text-2xl font-bold mb-6">Comments</h3>
+    <div className="space-y-8 mt-10 border-t pt-10">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-bold">Comments ({comments?.length || 0})</h3>
+      </div>
+
       <CommentForm postId={postId} />
-      
-      <div className="mt-10">
-         <CommentList comments={commentsTree} postId={postId} />
+
+      <div className="mt-8">
+        <CommentList comments={comments || []} postId={postId} />
       </div>
     </div>
   );

@@ -1,0 +1,132 @@
+/* Minimal Theme Styles */
+:root {
+  --minimal-primary: #2c3e50;
+  --minimal-secondary: #34495e;
+  --minimal-background: #ffffff;
+  --minimal-text: #333333;
+  --minimal-border: #e1e8ed;
+}
+
+.minimal-theme {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+  color: var(--minimal-text);
+  background: var(--minimal-background);
+  line-height: 1.6;
+}
+
+.minimal-header {
+  border-bottom: 1px solid var(--minimal-border);
+  padding: 2rem 0;
+  background: white;
+}
+
+.minimal-header .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.site-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--minimal-primary);
+}
+
+.site-tagline {
+  margin: 0.25rem 0 0;
+  color: #777;
+  font-size: 0.875rem;
+}
+
+.main-nav a {
+  margin-left: 1.5rem;
+  text-decoration: none;
+  color: var(--minimal-text);
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.main-nav a:hover {
+  color: var(--minimal-primary);
+}
+
+.minimal-content {
+  padding: 3rem 0;
+  min-height: 60vh;
+}
+
+.minimal-content .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.minimal-footer {
+  border-top: 1px solid var(--minimal-border);
+  padding: 2rem 0;
+  text-align: center;
+  color: #777;
+  font-size: 0.875rem;
+}
+
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.post-card {
+  border: 1px solid var(--minimal-border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  transition: box-shadow 0.2s;
+}
+
+.post-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.post-card h3 {
+  margin: 0 0 0.5rem;
+  color: var(--minimal-primary);
+}
+
+.post-card a {
+  color: var(--minimal-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.minimal-post .post-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  color: var(--minimal-primary);
+}
+
+.post-meta {
+  color: #777;
+  font-size: 0.875rem;
+  margin-bottom: 2rem;
+}
+
+.post-meta span {
+  margin-right: 1rem;
+}
+
+.post-content {
+  font-size: 1.125rem;
+  line-height: 1.8;
+}
+
+.post-footer {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--minimal-border);
+}

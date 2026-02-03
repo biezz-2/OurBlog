@@ -71,7 +71,7 @@ export function DomainSettingsForm({ initialDomain }: Props) {
                         <Input 
                             placeholder="blog.example.com" 
                             value={domain}
-                            onChange={(e) => setDomain(e.target.value)}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDomain(e.target.value)}
                         />
                         <Button onClick={handleVerify} disabled={isPending}>
                             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

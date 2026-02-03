@@ -1,0 +1,27 @@
+{
+  "name": "Minimal",
+  "slug": "minimal",
+  "version": "1.0.0",
+  "description": "A clean and minimal blog theme",
+  "author": "BlogSpace",
+  "colors": {
+    "primary": "#2c3e50",
+    "secondary": "#34495e",
+    "background": "#ffffff",
+    "text": "#333333"
+  },
+  "fonts": {
+    "heading": "system-ui",
+    "body": "system-ui"
+  },
+  "layout": {
+    "maxWidth": "1200px",
+    "sidebarPosition": "right"
+  },
+  "widgetAreas": [
+    "sidebar",
+    "footer-1",
+    "footer-2",
+    "footer-3"
+  ]
+}

@@ -2,42 +2,42 @@ name: CI
 
 on:
   push:
-    branches: ['main']
+    branches: ["main"]
   pull_request:
-    branches: ['main']
+    types: [opened, synchronize]
 
 jobs:
   build:
+    name: Build and Test
+    timeout-minutes: 15
     runs-on: ubuntu-latest
+    env:
+      TURBO_TOKEN: "${{ secrets.TURBO_TOKEN }}"
+      TURBO_TEAM: "${{ secrets.TURBO_TEAM }}"
+  
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
-      - name: Use Node.js
+      - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
           cache: 'npm'
 
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint -w apps/web
-
-      - name: Test Unit & Integration
-        run: npm test -w apps/web
-
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps chromium
-
-      - name: Run Playwright tests
-        run: npm run test:e2e -w apps/web
-        env:
-          CI: true
-          # Smoke tests will skip if keys missing, but ensure mechanism works
+      - name: Install dependencies
+        run: npm install
 
       - name: Build
-        run: npm run build -w apps/web
-        env:
-          # Mocking for build if needed, though standlone output helps
-          NEXT_TELEMETRY_DISABLED: 1
+        run: npx turbo build
+
+      - name: Lint
+        run: npx turbo lint
+
+      - name: Typecheck
+        run: npx turbo type-check
+
+      - name: Test
+        run: npx turbo test

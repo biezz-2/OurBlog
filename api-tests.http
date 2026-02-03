@@ -1,0 +1,125 @@
+### Core CMS API Testing
+### Base URL: http://localhost:3000
+
+### Variables
+@orgId = YOUR_ORG_ID
+@token = YOUR_CLERK_TOKEN
+
+### ========================================
+### POST MANAGEMENT
+### ========================================
+
+### Create Post
+POST http://localhost:3000/api/v1/posts
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "My First Post",
+  "content": {
+    "type": "doc",
+    "content": []
+  },
+  "excerpt": "This is a test post",
+  "status": "DRAFT"
+}
+
+### Get All Posts
+GET http://localhost:3000/api/v1/posts?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get All Posts with Filters
+GET http://localhost:3000/api/v1/posts?status=PUBLISHED&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get Post by Slug
+GET http://localhost:3000/api/v1/posts/my-first-post
+Authorization: Bearer {{token}}
+
+### Update Post
+PUT http://localhost:3000/api/v1/posts/POST_ID_HERE
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Updated Title",
+  "status": "PUBLISHED",
+  "publishedAt": "2026-02-03T01:00:00Z"
+}
+
+### Get Post Revisions
+GET http://localhost:3000/api/v1/posts/POST_ID_HERE/revisions
+Authorization: Bearer {{token}}
+
+### Delete Post (Soft Delete/Archive)
+DELETE http://localhost:3000/api/v1/posts/POST_ID_HERE
+Authorization: Bearer {{token}}
+
+### ========================================
+### PAGE MANAGEMENT
+### ========================================
+
+### Create Page
+POST http://localhost:3000/api/v1/pages
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "About Us",
+  "content": {
+    "type": "doc",
+    "content": []
+  },
+  "template": "full-width"
+}
+
+### Get All Pages
+GET http://localhost:3000/api/v1/pages
+Authorization: Bearer {{token}}
+
+### Get Page by Slug
+GET http://localhost:3000/api/v1/pages/about-us
+Authorization: Bearer {{token}}
+
+### Update Page
+PUT http://localhost:3000/api/v1/pages/about-us
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "About Us - Updated",
+  "order": 1
+}
+
+### Delete Page
+DELETE http://localhost:3000/api/v1/pages/about-us
+Authorization: Bearer {{token}}
+
+### ========================================
+### MEDIA MANAGEMENT
+### ========================================
+
+### Upload Media (Multipart Form Data)
+# Use a tool like Postman/Insomnia/HTTPie for this
+POST http://localhost:3000/api/v1/media/upload
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test.jpg"
+Content-Type: image/jpeg
+
+< ./test-image.jpg
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### Get All Media
+GET http://localhost:3000/api/v1/media?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Get Media by Type
+GET http://localhost:3000/api/v1/media?type=image&page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Delete Media
+DELETE http://localhost:3000/api/v1/media/MEDIA_ID_HERE
+Authorization: Bearer {{token}}

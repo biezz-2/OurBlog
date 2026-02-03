@@ -8,68 +8,184 @@
 - Experiments (use with caution):
   · clientTraceMetadata
 
-[33m[1m⚠[22m[39m The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
 [37m[1m [22m[39m Creating an optimized production build ...
+Turbopack build encountered 6 warnings:
+[next]/internal/font/google/4fa387ec64143e14-s.woff2
+Error while requesting resource
+There was an issue establishing a connection while requesting [32mhttps://fonts.gstatic.com/s/geistmono/v4/or3nQ6H-1_WfwkMZI_qYFrMdmhHkjkotbA.woff2[39m
+
+
+[next]/internal/font/google/7178b3e590c64307-s.woff2
+Error while requesting resource
+There was an issue establishing a connection while requesting [32mhttps://fonts.gstatic.com/s/geist/v4/gyByhwUxId8gMEwSGFWNOITddY4.woff2[39m
+
+
+[next]/internal/font/google/797e433ab948586e-s.p.woff2
+Error while requesting resource
+There was an issue establishing a connection while requesting [32mhttps://fonts.gstatic.com/s/geistmono/v4/or3nQ6H-1_WfwkMZI_qYFrcdmhHkjko.woff2[39m
+
+
+[next]/internal/font/google/8a480f0b521d4e75-s.woff2
+Error while requesting resource
+There was an issue establishing a connection while requesting [32mhttps://fonts.gstatic.com/s/geist/v4/gyByhwUxId8gMEwYGFWNOITddY4.woff2[39m
+
+
+[next]/internal/font/google/bbc41e54d2fcbd21-s.woff2
+Error while requesting resource
+There was an issue establishing a connection while requesting [32mhttps://fonts.gstatic.com/s/geistmono/v4/or3nQ6H-1_WfwkMZI_qYFrkdmhHkjkotbA.woff2[39m
+
+
+[next]/internal/font/google/caa3a2e1cccd8315-s.p.woff2
+Error while requesting resource
+There was an issue establishing a connection while requesting [32mhttps://fonts.gstatic.com/s/geist/v4/gyByhwUxId8gMEwcGFWNOITd.woff2[39m
+
+
 
 > Build error occurred
-Error: Turbopack build failed with 2 errors:
-./packages/db/index.ts:1:1
-[1m[31mModule not found[39m[22m: Can't resolve [32m'@prisma/client'[39m
-[0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mPrismaClient[39m[33m,[39m [33mPrisma[39m } [36mfrom[39m [32m"@prisma/client"[39m[33m;[39m
- [90m   |[39m [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
- [90m 2 |[39m
- [90m 3 |[39m console[33m.[39mlog([32m'Initializing Prisma Client...'[39m)[33m;[39m
- [90m 4 |[39m console[33m.[39mlog([32m'ENV DB URL:'[39m[33m,[39m process[33m.[39menv[33m.[39m[33mDATABASE_URL[39m [33m?[39m [32m'FOUND'[39m [33m:[39m [32m'MISSING'[39m)[33m;[39m[0m
+Error: Turbopack build failed with 6 errors:
+[next]/internal/font/google/geist_a71539c9.module.css:8:9
+[1m[31mModule not found[39m[22m: Can't resolve [32m'@vercel/turbopack-next/internal/font/google/font'[39m
+[0m [90m  6 |[39m   font[33m-[39mdisplay[33m:[39m swap[33m;[39m
+ [90m  7 |[39m   src[33m:[39m url([33m@[39mvercel[33m/[39mturbopack[33m-[39mnext[33m/[39minternal[33m/[39mfont[33m/[39mgoogle[35m/font?{%22url%22:%22https:/[39m[33m/[39mfonts[33m.[39mgstatic[33m.[39mcom[33m/[39ms[33m/[39mgeist[33m/[39mv4[33m/[39mgyByhwUxId8gMEwYGFWNOITddY4[33m.[39mwoff2[33m%[39m[35m22[39m[33m,[39m[33m%[39m[35m22[39mpreload[33m%[39m[35m22[39m[33m:[39m[36mfalse[39m[33m,[39m[33m%[39m[35m22[39mhas_size_adjust[33m%[39m[35m22[39m[33m:[39m[36mtrue[39m}) format([32m'woff2'[39m)[33m;[39m
+[31m[1m>[22m[39m[90m  8 |[39m   unicode[33m-[39mrange[33m:[39m [33mU[39m[33m+[39m[35m0301[39m[33m,[39m [33mU[39m[33m+[39m[35m0400[39m[33m-[39m[35m045[39m[33mF[39m[33m,[39m [33mU[39m[33m+[39m[35m0490[39m[33m-[39m[35m0491[39m[33m,[39m [33mU[39m[33m+[39m[35m04[39m[33mB0[39m[33m-[39m[35m04[39m[33mB1[39m[33m,[39m [33mU[39m[33m+[39m[35m2116[39m[33m;[39m
+ [90m    |[39m         [31m[1m^[22m[39m
+ [90m  9 |[39m }
+ [90m 10 |[39m [90m/* latin-ext */[39m
+ [90m 11 |[39m [33m@[39mfont[33m-[39mface {[0m
+
+Import map: Resolved by import map
 
 
-
-Import traces:
-  #1 [App Route]:
-    ./packages/db/index.ts
-    ./apps/web/src/app/api/newsletter/subscribe/route.ts
-
-  #2 [Server Component]:
-    ./packages/db/index.ts
-    ./apps/web/src/app/dashboard/[orgId]/settings/page.tsx
-
-  #3 [Server Component]:
-    ./packages/db/index.ts
-    ./apps/web/src/lib/actions/post.ts
+Import trace:
+  Server Component:
+    [next]/internal/font/google/geist_a71539c9.module.css
+    [next]/internal/font/google/geist_a71539c9.js
+    ./apps/web/src/app/layout.tsx
 
 https://nextjs.org/docs/messages/module-not-found
 
 
-./packages/db/index.ts:62:1
-[1m[31mModule not found[39m[22m: Can't resolve [32m'@prisma/client'[39m
-[0m [90m 60 |[39m }
- [90m 61 |[39m
-[31m[1m>[22m[39m[90m 62 |[39m [36mexport[39m [33m*[39m [36mfrom[39m [32m"@prisma/client"[39m[33m;[39m
- [90m    |[39m [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
- [90m 63 |[39m
- [90m 64 |[39m [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m!==[39m [32m"production"[39m) globalThis[33m.[39mprismaGlobal [33m=[39m db[33m;[39m
- [90m 65 |[39m[0m
+[next]/internal/font/google/geist_a71539c9.module.css:17:9
+[1m[31mModule not found[39m[22m: Can't resolve [32m'@vercel/turbopack-next/internal/font/google/font'[39m
+[0m [90m 15 |[39m   font[33m-[39mdisplay[33m:[39m swap[33m;[39m
+ [90m 16 |[39m   src[33m:[39m url([33m@[39mvercel[33m/[39mturbopack[33m-[39mnext[33m/[39minternal[33m/[39mfont[33m/[39mgoogle[35m/font?{%22url%22:%22https:/[39m[33m/[39mfonts[33m.[39mgstatic[33m.[39mcom[33m/[39ms[33m/[39mgeist[33m/[39mv4[33m/[39mgyByhwUxId8gMEwSGFWNOITddY4[33m.[39mwoff2[33m%[39m[35m22[39m[33m,[39m[33m%[39m[35m22[39mpreload[33m%[39m[35m22[39m[33m:[39m[36mfalse[39m[33m,[39m[33m%[39m[35m22[39mhas_size_adjust[33m%[39m[35m22[39m[33m:[39m[36mtrue[39m}) format([32m'woff2'[39m)[33m;[39m
+[31m[1m>[22m[39m[90m 17 |[39m   unicode[33m-[39mrange[33m:[39m [33mU[39m[33m+[39m[35m0100[39m[33m-[39m[35m02[39m[33mBA[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mBD[39m[33m-[39m[35m02[39m[33mC5[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mC7[39m[33m-[39m[35m02[39m[33mCC[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mCE[39m[33m-[39m[35m02[39m[33mD7[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mDD[39m[33m-[39m[35m02[39m[33mFF[39m[33m,[39m [33mU[39m[33m+[39m[35m0304[39m[33m,[39m [33mU[39m[33m+[39m[35m0308[39m[33m,[39m [33mU[39m[33m+[39m[35m0329[39m[33m,[39m [33mU[39m[33m+[39m[35m1[39m[33mD00[39m[33m-[39m[35m1[39m[33mDBF[39m[33m,[39m [33mU[39m[33m+[39m[35m1E00[39m[33m-[39m[35m1E9[39m[33mF[39m[33m,[39m [33mU[39m[33m+[39m[35m1[39m[33mEF2[39m[33m-[39m[35m1[39m[33mEFF[39m[33m,[39m [33mU[39m[33m+[39m[35m2020[39m[33m,[39m [33mU[39m[33m+[39m[35m20[39m[33mA0[39m[33m-[39m[35m20[39m[33mAB[39m[33m,[39m [33mU[39m[33m+[39m[35m20[39m[33mAD[39m[33m-[39m[35m20[39m[33mC0[39m[33m,[39m [33mU[39m[33m+[39m[35m2113[39m[33m,[39m [33mU[39m[33m+[39m[35m2[39m[33mC60[39m[33m-[39m[35m2[39m[33mC7F[39m[33m,[39m [33mU[39m[33m+[39m[33mA720[39m[33m-[39m[33mA7FF[39m[33m;[39m
+ [90m    |[39m         [31m[1m^[22m[39m
+ [90m 18 |[39m }
+ [90m 19 |[39m [90m/* latin */[39m
+ [90m 20 |[39m [33m@[39mfont[33m-[39mface {[0m
+
+Import map: Resolved by import map
 
 
-
-Import traces:
-  #1 [App Route]:
-    ./packages/db/index.ts
-    ./apps/web/src/app/api/newsletter/subscribe/route.ts
-
-  #2 [Server Component]:
-    ./packages/db/index.ts
-    ./apps/web/src/app/dashboard/[orgId]/settings/page.tsx
-
-  #3 [Server Component]:
-    ./packages/db/index.ts
-    ./apps/web/src/lib/actions/post.ts
+Import trace:
+  Server Component:
+    [next]/internal/font/google/geist_a71539c9.module.css
+    [next]/internal/font/google/geist_a71539c9.js
+    ./apps/web/src/app/layout.tsx
 
 https://nextjs.org/docs/messages/module-not-found
 
 
-    at <unknown> (./packages/db/index.ts:1:1)
+[next]/internal/font/google/geist_a71539c9.module.css:26:9
+[1m[31mModule not found[39m[22m: Can't resolve [32m'@vercel/turbopack-next/internal/font/google/font'[39m
+[0m [90m 24 |[39m   font[33m-[39mdisplay[33m:[39m swap[33m;[39m
+ [90m 25 |[39m   src[33m:[39m url([33m@[39mvercel[33m/[39mturbopack[33m-[39mnext[33m/[39minternal[33m/[39mfont[33m/[39mgoogle[35m/font?{%22url%22:%22https:/[39m[33m/[39mfonts[33m.[39mgstatic[33m.[39mcom[33m/[39ms[33m/[39mgeist[33m/[39mv4[33m/[39mgyByhwUxId8gMEwcGFWNOITd[33m.[39mwoff2[33m%[39m[35m22[39m[33m,[39m[33m%[39m[35m22[39mpreload[33m%[39m[35m22[39m[33m:[39m[36mtrue[39m[33m,[39m[33m%[39m[35m22[39mhas_size_adjust[33m%[39m[35m22[39m[33m:[39m[36mtrue[39m}) format([32m'woff2'[39m)[33m;[39m
+[31m[1m>[22m[39m[90m 26 |[39m   unicode[33m-[39mrange[33m:[39m [33mU[39m[33m+[39m[35m0000[39m[33m-[39m[35m00[39m[33mFF[39m[33m,[39m [33mU[39m[33m+[39m[35m0131[39m[33m,[39m [33mU[39m[33m+[39m[35m0152[39m[33m-[39m[35m0153[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mBB[39m[33m-[39m[35m02[39m[33mBC[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mC6[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mDA[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mDC[39m[33m,[39m [33mU[39m[33m+[39m[35m0304[39m[33m,[39m [33mU[39m[33m+[39m[35m0308[39m[33m,[39m [33mU[39m[33m+[39m[35m0329[39m[33m,[39m [33mU[39m[33m+[39m[35m2000[39m[33m-[39m[35m206[39m[33mF[39m[33m,[39m [33mU[39m[33m+[39m[35m20[39m[33mAC[39m[33m,[39m [33mU[39m[33m+[39m[35m2122[39m[33m,[39m [33mU[39m[33m+[39m[35m2191[39m[33m,[39m [33mU[39m[33m+[39m[35m2193[39m[33m,[39m [33mU[39m[33m+[39m[35m2212[39m[33m,[39m [33mU[39m[33m+[39m[35m2215[39m[33m,[39m [33mU[39m[33m+[39m[33mFEFF[39m[33m,[39m [33mU[39m[33m+[39m[33mFFFD[39m[33m;[39m
+ [90m    |[39m         [31m[1m^[22m[39m
+ [90m 27 |[39m }
+ [90m 28 |[39m [33m@[39mfont[33m-[39mface {
+ [90m 29 |[39m     font[33m-[39mfamily[33m:[39m [32m'Geist Fallback'[39m[33m;[39m[0m
+
+Import map: Resolved by import map
+
+
+Import trace:
+  Server Component:
+    [next]/internal/font/google/geist_a71539c9.module.css
+    [next]/internal/font/google/geist_a71539c9.js
+    ./apps/web/src/app/layout.tsx
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+[next]/internal/font/google/geist_mono_8d43a2aa.module.css:8:9
+[1m[31mModule not found[39m[22m: Can't resolve [32m'@vercel/turbopack-next/internal/font/google/font'[39m
+[0m [90m  6 |[39m   font[33m-[39mdisplay[33m:[39m swap[33m;[39m
+ [90m  7 |[39m   src[33m:[39m url([33m@[39mvercel[33m/[39mturbopack[33m-[39mnext[33m/[39minternal[33m/[39mfont[33m/[39mgoogle[35m/font?{%22url%22:%22https:/[39m[33m/[39mfonts[33m.[39mgstatic[33m.[39mcom[33m/[39ms[33m/[39mgeistmono[33m/[39mv4[33m/[39mor3nQ6H[33m-[39m[35m1[39m_WfwkMZI_qYFrMdmhHkjkotbA[33m.[39mwoff2[33m%[39m[35m22[39m[33m,[39m[33m%[39m[35m22[39mpreload[33m%[39m[35m22[39m[33m:[39m[36mfalse[39m[33m,[39m[33m%[39m[35m22[39mhas_size_adjust[33m%[39m[35m22[39m[33m:[39m[36mtrue[39m}) format([32m'woff2'[39m)[33m;[39m
+[31m[1m>[22m[39m[90m  8 |[39m   unicode[33m-[39mrange[33m:[39m [33mU[39m[33m+[39m[35m0301[39m[33m,[39m [33mU[39m[33m+[39m[35m0400[39m[33m-[39m[35m045[39m[33mF[39m[33m,[39m [33mU[39m[33m+[39m[35m0490[39m[33m-[39m[35m0491[39m[33m,[39m [33mU[39m[33m+[39m[35m04[39m[33mB0[39m[33m-[39m[35m04[39m[33mB1[39m[33m,[39m [33mU[39m[33m+[39m[35m2116[39m[33m;[39m
+ [90m    |[39m         [31m[1m^[22m[39m
+ [90m  9 |[39m }
+ [90m 10 |[39m [90m/* latin-ext */[39m
+ [90m 11 |[39m [33m@[39mfont[33m-[39mface {[0m
+
+Import map: Resolved by import map
+
+
+Import trace:
+  Server Component:
+    [next]/internal/font/google/geist_mono_8d43a2aa.module.css
+    [next]/internal/font/google/geist_mono_8d43a2aa.js
+    ./apps/web/src/app/layout.tsx
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+[next]/internal/font/google/geist_mono_8d43a2aa.module.css:17:9
+[1m[31mModule not found[39m[22m: Can't resolve [32m'@vercel/turbopack-next/internal/font/google/font'[39m
+[0m [90m 15 |[39m   font[33m-[39mdisplay[33m:[39m swap[33m;[39m
+ [90m 16 |[39m   src[33m:[39m url([33m@[39mvercel[33m/[39mturbopack[33m-[39mnext[33m/[39minternal[33m/[39mfont[33m/[39mgoogle[35m/font?{%22url%22:%22https:/[39m[33m/[39mfonts[33m.[39mgstatic[33m.[39mcom[33m/[39ms[33m/[39mgeistmono[33m/[39mv4[33m/[39mor3nQ6H[33m-[39m[35m1[39m_WfwkMZI_qYFrkdmhHkjkotbA[33m.[39mwoff2[33m%[39m[35m22[39m[33m,[39m[33m%[39m[35m22[39mpreload[33m%[39m[35m22[39m[33m:[39m[36mfalse[39m[33m,[39m[33m%[39m[35m22[39mhas_size_adjust[33m%[39m[35m22[39m[33m:[39m[36mtrue[39m}) format([32m'woff2'[39m)[33m;[39m
+[31m[1m>[22m[39m[90m 17 |[39m   unicode[33m-[39mrange[33m:[39m [33mU[39m[33m+[39m[35m0100[39m[33m-[39m[35m02[39m[33mBA[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mBD[39m[33m-[39m[35m02[39m[33mC5[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mC7[39m[33m-[39m[35m02[39m[33mCC[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mCE[39m[33m-[39m[35m02[39m[33mD7[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mDD[39m[33m-[39m[35m02[39m[33mFF[39m[33m,[39m [33mU[39m[33m+[39m[35m0304[39m[33m,[39m [33mU[39m[33m+[39m[35m0308[39m[33m,[39m [33mU[39m[33m+[39m[35m0329[39m[33m,[39m [33mU[39m[33m+[39m[35m1[39m[33mD00[39m[33m-[39m[35m1[39m[33mDBF[39m[33m,[39m [33mU[39m[33m+[39m[35m1E00[39m[33m-[39m[35m1E9[39m[33mF[39m[33m,[39m [33mU[39m[33m+[39m[35m1[39m[33mEF2[39m[33m-[39m[35m1[39m[33mEFF[39m[33m,[39m [33mU[39m[33m+[39m[35m2020[39m[33m,[39m [33mU[39m[33m+[39m[35m20[39m[33mA0[39m[33m-[39m[35m20[39m[33mAB[39m[33m,[39m [33mU[39m[33m+[39m[35m20[39m[33mAD[39m[33m-[39m[35m20[39m[33mC0[39m[33m,[39m [33mU[39m[33m+[39m[35m2113[39m[33m,[39m [33mU[39m[33m+[39m[35m2[39m[33mC60[39m[33m-[39m[35m2[39m[33mC7F[39m[33m,[39m [33mU[39m[33m+[39m[33mA720[39m[33m-[39m[33mA7FF[39m[33m;[39m
+ [90m    |[39m         [31m[1m^[22m[39m
+ [90m 18 |[39m }
+ [90m 19 |[39m [90m/* latin */[39m
+ [90m 20 |[39m [33m@[39mfont[33m-[39mface {[0m
+
+Import map: Resolved by import map
+
+
+Import trace:
+  Server Component:
+    [next]/internal/font/google/geist_mono_8d43a2aa.module.css
+    [next]/internal/font/google/geist_mono_8d43a2aa.js
+    ./apps/web/src/app/layout.tsx
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+[next]/internal/font/google/geist_mono_8d43a2aa.module.css:26:9
+[1m[31mModule not found[39m[22m: Can't resolve [32m'@vercel/turbopack-next/internal/font/google/font'[39m
+[0m [90m 24 |[39m   font[33m-[39mdisplay[33m:[39m swap[33m;[39m
+ [90m 25 |[39m   src[33m:[39m url([33m@[39mvercel[33m/[39mturbopack[33m-[39mnext[33m/[39minternal[33m/[39mfont[33m/[39mgoogle[35m/font?{%22url%22:%22https:/[39m[33m/[39mfonts[33m.[39mgstatic[33m.[39mcom[33m/[39ms[33m/[39mgeistmono[33m/[39mv4[33m/[39mor3nQ6H[33m-[39m[35m1[39m_WfwkMZI_qYFrcdmhHkjko[33m.[39mwoff2[33m%[39m[35m22[39m[33m,[39m[33m%[39m[35m22[39mpreload[33m%[39m[35m22[39m[33m:[39m[36mtrue[39m[33m,[39m[33m%[39m[35m22[39mhas_size_adjust[33m%[39m[35m22[39m[33m:[39m[36mtrue[39m}) format([32m'woff2'[39m)[33m;[39m
+[31m[1m>[22m[39m[90m 26 |[39m   unicode[33m-[39mrange[33m:[39m [33mU[39m[33m+[39m[35m0000[39m[33m-[39m[35m00[39m[33mFF[39m[33m,[39m [33mU[39m[33m+[39m[35m0131[39m[33m,[39m [33mU[39m[33m+[39m[35m0152[39m[33m-[39m[35m0153[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mBB[39m[33m-[39m[35m02[39m[33mBC[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mC6[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mDA[39m[33m,[39m [33mU[39m[33m+[39m[35m02[39m[33mDC[39m[33m,[39m [33mU[39m[33m+[39m[35m0304[39m[33m,[39m [33mU[39m[33m+[39m[35m0308[39m[33m,[39m [33mU[39m[33m+[39m[35m0329[39m[33m,[39m [33mU[39m[33m+[39m[35m2000[39m[33m-[39m[35m206[39m[33mF[39m[33m,[39m [33mU[39m[33m+[39m[35m20[39m[33mAC[39m[33m,[39m [33mU[39m[33m+[39m[35m2122[39m[33m,[39m [33mU[39m[33m+[39m[35m2191[39m[33m,[39m [33mU[39m[33m+[39m[35m2193[39m[33m,[39m [33mU[39m[33m+[39m[35m2212[39m[33m,[39m [33mU[39m[33m+[39m[35m2215[39m[33m,[39m [33mU[39m[33m+[39m[33mFEFF[39m[33m,[39m [33mU[39m[33m+[39m[33mFFFD[39m[33m;[39m
+ [90m    |[39m         [31m[1m^[22m[39m
+ [90m 27 |[39m }
+ [90m 28 |[39m [33m@[39mfont[33m-[39mface {
+ [90m 29 |[39m     font[33m-[39mfamily[33m:[39m [32m'Geist Mono Fallback'[39m[33m;[39m[0m
+
+Import map: Resolved by import map
+
+
+Import trace:
+  Server Component:
+    [next]/internal/font/google/geist_mono_8d43a2aa.module.css
+    [next]/internal/font/google/geist_mono_8d43a2aa.js
+    ./apps/web/src/app/layout.tsx
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+    at <unknown> ([next]/internal/font/google/geist_a71539c9.module.css:8:9)
     at <unknown> (https://nextjs.org/docs/messages/module-not-found)
-    at <unknown> (./packages/db/index.ts:62:1)
+    at <unknown> ([next]/internal/font/google/geist_a71539c9.module.css:17:9)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    at <unknown> ([next]/internal/font/google/geist_a71539c9.module.css:26:9)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    at <unknown> ([next]/internal/font/google/geist_mono_8d43a2aa.module.css:8:9)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    at <unknown> ([next]/internal/font/google/geist_mono_8d43a2aa.module.css:17:9)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    at <unknown> ([next]/internal/font/google/geist_mono_8d43a2aa.module.css:26:9)
     at <unknown> (https://nextjs.org/docs/messages/module-not-found)
 [1G[0K⠙[1G[0K[1mnpm[22m [31merror[39m Lifecycle script `build` failed with error:
 [1G[0K⠙[1G[0K[1mnpm[22m [31merror[39m [94mcode[39m [33m1[39m
