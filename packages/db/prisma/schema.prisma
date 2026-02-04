@@ -1,5 +1,6 @@
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -10,53 +11,63 @@ generator client {
 // Global User (Synced from Clerk)
 // Global User (Synced from Clerk)
 model User {
-  id        Int      @id @default(autoincrement())
-  clerkId   String?  @unique @map("clerk_id")
-  email     String   @unique
-  name      String?
-  avatarUrl String?  @map("avatar_url")
-  password  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                BigInt    @id @default(autoincrement())
+  name              String    @db.VarChar(255)
+  email             String    @unique(map: "users_email_unique") @db.VarChar(255)
+  email_verified_at DateTime? @db.Timestamp(0)
+  password          String?   @db.VarChar(255)
+  remember_token    String?   @db.VarChar(100)
+  createdAt         DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt         DateTime? @updatedAt @map("updated_at") @db.Timestamp(0)
+  clerkId           String?   @unique(map: "users_clerk_id_unique") @map("clerk_id") @db.VarChar(255)
+  avatarUrl         String?   @map("avatar_url") @db.VarChar(255)
+  username          String?   @unique(map: "users_username_unique") @db.VarChar(255)
+  displayName       String?   @db.VarChar(255)
+  bio               String?   @db.Text
+  website           String?   @db.VarChar(255)
+  location          String?   @db.VarChar(255)
 
   members       Member[]
   posts         Post[]
   comments      Comment[]
   notifications Notification[]
+  searchQueries SearchQuery[]
 
   // Social
   following Follow[]   @relation("UserFollows")
   followers Follow[]   @relation("UserFollowers")
   likes     Like[]
   bookmarks Bookmark[]
+
+  @@map("users")
 }
 
 model Comment {
-  id      String        @id @default(cuid())
-  content String        @db.Text
-  status  CommentStatus @default(PENDING)
-  isSpam  Boolean       @default(false)
+  id      BigInt  @id @default(autoincrement())
+  content String  @db.Text
+  status  String  @default("PENDING")
+  isSpam  Boolean @default(false) @map("is_spam")
 
   // Guest Info
-  guestName    String?
-  guestEmail   String?
-  guestWebsite String?
+  guestName    String? @map("guest_name")
+  guestEmail   String? @map("guest_email")
+  guestWebsite String? @map("guest_website")
 
   // Context
-  postId String
+  postId BigInt @map("post_id")
   post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
 
-  authorId Int?
-  author   User? @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId BigInt? @map("author_id")
+  author   User?   @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   // Threading
-  parentId String?
+  parentId BigInt?   @map("parent_id")
   parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies  Comment[] @relation("CommentReplies")
 
-  deletedAt DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? @map("deleted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
 
   likes Like[]
 
@@ -64,6 +75,7 @@ model Comment {
   @@index([postId, createdAt])
   @@index([authorId])
   @@index([parentId])
+  @@map("comments")
 }
 
 enum CommentStatus {
@@ -74,26 +86,27 @@ enum CommentStatus {
 }
 
 model Notification {
-  id     String @id @default(cuid())
-  userId Int
+  id     BigInt @id @default(autoincrement())
+  userId BigInt @map("user_id")
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  type    NotificationType
+  type    String
   title   String
   message String
   link    String? // Action URL
 
-  isRead Boolean   @default(false)
-  readAt DateTime?
+  isRead Boolean   @default(false) @map("is_read")
+  readAt DateTime? @map("read_at")
 
   // JSON metadata for flexibility (e.g. actorId, resourceId)
   data Json?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([userId])
   @@index([userId, isRead])
+  @@map("notifications")
 }
 
 enum NotificationType {
@@ -105,66 +118,70 @@ enum NotificationType {
 }
 
 model Follow {
-  id         String @id @default(cuid())
-  followerId Int
+  id         BigInt @id @default(autoincrement())
+  followerId BigInt @map("follower_id")
   follower   User   @relation("UserFollows", fields: [followerId], references: [id], onDelete: Cascade)
 
   // Target: Blog (Organization) OR Author (User)
-  blogId String?
+  blogId BigInt?       @map("organization_id")
   blog   Organization? @relation("BlogFollowers", fields: [blogId], references: [id], onDelete: Cascade)
 
-  authorId Int?
-  author   User? @relation("UserFollowers", fields: [authorId], references: [id], onDelete: Cascade)
+  authorId BigInt? @map("author_id")
+  author   User?   @relation("UserFollowers", fields: [authorId], references: [id], onDelete: Cascade)
 
-  createdAt      DateTime      @default(now())
+  createdAt      DateTime      @default(now()) @map("created_at")
   organization   Organization? @relation(fields: [organizationId], references: [id])
-  organizationId String?
+  organizationId BigInt?       @map("org_id_legacy") // Just to keep it for now if needed, but Laravel uses organization_id
 
   @@unique([followerId, blogId])
   @@unique([followerId, authorId])
+  @@map("follows")
 }
 
 model Like {
-  id     String @id @default(cuid())
-  userId Int? // Nullable for guest likes (IP based? or just optional) - for now enforce user
-  user   User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     BigInt  @id @default(autoincrement())
+  userId BigInt? @map("user_id")
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  postId String?
+  postId BigInt? @map("post_id")
   post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
 
-  commentId String?
+  commentId BigInt?  @map("comment_id")
   comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
 
   @@unique([userId, postId])
   @@unique([userId, commentId])
+  @@map("likes")
 }
 
 model Bookmark {
-  id     String @id @default(cuid())
-  userId Int
+  id     BigInt @id @default(autoincrement())
+  userId BigInt @map("user_id")
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  postId String
+  postId BigInt @map("post_id")
   post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   folder String? // Optional collection/folder name
 
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
 
   @@unique([userId, postId])
+  @@map("bookmarks")
 }
 
 // Organization (Synced from Clerk Org)
 // Note: In SaaS, we treat Clerk Org as the source of truth for ID/Slug/Name
 // But we replicate here for relation integrity and caching.
 model Organization {
-  id        String   @id // Clerk Org ID
+  id        BigInt   @id @default(autoincrement())
+  clerkId   String?  @unique @map("clerk_id")
   slug      String   @unique
   name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   siteConfig   SiteConfig?
   members      Member[]
@@ -178,22 +195,26 @@ model Organization {
   subscribers  Subscriber[]
   followers    Follow[]      @relation("BlogFollowers")
   follows      Follow[]
+  redirects    Redirect[]
+
+  @@map("organizations")
 }
 
 // Member Roles for SaaS
 model Member {
-  id        String   @id @default(cuid())
-  userId    Int
-  orgId     String
-  role      Role     @default(VIEWER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  orgId     BigInt   @map("organization_id")
+  role      String   @default("VIEWER")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@unique([userId, orgId])
   @@index([orgId])
+  @@map("members")
 }
 
 enum Role {
@@ -204,8 +225,8 @@ enum Role {
 }
 
 model SiteConfig {
-  id           String       @id @default(cuid())
-  orgId        String       @unique
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @unique @map("organization_id")
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   subdomain    String? @unique
@@ -213,18 +234,20 @@ model SiteConfig {
 
   name         String
   description  String?
-  logoUrl      String?
-  faviconUrl   String?
-  primaryColor String  @default("#000000")
-  ogImageUrl   String?
+  logoUrl      String? @map("logoUrl")
+  faviconUrl   String? @map("faviconUrl")
+  primaryColor String  @default("#000000") @map("primaryColor")
+  ogImageUrl   String? @map("ogImageUrl")
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_configs")
 }
 
 model Post {
-  id           String       @id @default(cuid())
-  orgId        String
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @map("organization_id")
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   title   String
@@ -233,14 +256,14 @@ model Post {
   content Json? // TipTap JSON
   html    String? // Rendered HTML
 
-  featuredImageId String?
+  featuredImageId String? @map("featured_image_id")
   image           String? // Keep for backward compatibility or simple usage
 
-  status PostStatus @default(DRAFT)
+  status String @default("DRAFT")
 
-  publishedAt DateTime?
+  publishedAt DateTime? @map("published_at")
 
-  authorId  Int
+  authorId  BigInt     @map("author_id")
   author    User       @relation(fields: [authorId], references: [id])
   comments  Comment[]
   likes     Like[]
@@ -257,17 +280,18 @@ model Post {
   analytics     Analytics[]
   searchQueries SearchQuery[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@unique([orgId, slug])
   @@index([orgId, createdAt])
   @@index([orgId, status, createdAt]) // Optimization for "Recent Published Posts"
+  @@map("posts")
 }
 
 model PostRevision {
-  id     String @id @default(cuid())
-  postId String
+  id     BigInt @id @default(autoincrement())
+  postId BigInt @map("post_id")
   post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   content Json?
@@ -275,14 +299,15 @@ model PostRevision {
   title   String?
   excerpt String?
 
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
 
   @@index([postId])
+  @@map("post_revisions")
 }
 
 model Page {
-  id           String       @id @default(cuid())
-  orgId        String
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @map("organization_id")
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   title    String
@@ -291,23 +316,24 @@ model Page {
   html     String?
   template String? // e.g., "full-width", "sidebar", "landing"
 
-  parentId String?
+  parentId BigInt? @map("parent_id")
   parent   Page?   @relation("PageHierarchy", fields: [parentId], references: [id])
   children Page[]  @relation("PageHierarchy")
 
   order Int @default(0)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@unique([orgId, slug])
   @@index([orgId])
   @@index([parentId])
+  @@map("pages")
 }
 
 model Category {
-  id           String       @id @default(cuid())
-  orgId        String
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @map("organization_id")
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   name  String
@@ -316,11 +342,12 @@ model Category {
 
   @@unique([orgId, slug])
   @@index([orgId])
+  @@map("categories")
 }
 
 model Tag {
-  id           String       @id @default(cuid())
-  orgId        String
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @map("organization_id")
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   name  String
@@ -329,17 +356,18 @@ model Tag {
 
   @@unique([orgId, slug])
   @@index([orgId])
+  @@map("tags")
 }
 
 model Media {
-  id           String       @id @default(cuid())
-  orgId        String
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @map("organization_id")
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   url      String
   key      String // R2/S3 Key
   type     String // image/png etc
-  mimeType String?
+  mimeType String? @map("mime_type")
 
   size     Int
   filename String
@@ -349,41 +377,46 @@ model Media {
   width  Int?
   height Int?
 
-  thumbUrl  String?
-  mediumUrl String?
-  largeUrl  String?
+  thumbUrl  String? @map("thumb_url")
+  mediumUrl String? @map("medium_url")
+  largeUrl  String? @map("large_url")
 
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
 
   @@index([orgId])
+  @@map("media")
 }
 
 model Subscription {
-  id           String       @id @default(cuid())
-  orgId        String       @unique
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @unique @map("organization_id")
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
-  stripeCustomerId       String?   @unique
-  stripeSubscriptionId   String?   @unique
-  stripePriceId          String?
-  stripeCurrentPeriodEnd DateTime?
+  stripeCustomerId       String?   @unique @map("stripe_customer_id")
+  stripeSubscriptionId   String?   @unique @map("stripe_subscription_id")
+  stripePriceId          String?   @map("stripe_price_id")
+  stripeCurrentPeriodEnd DateTime? @map("stripe_current_period_end")
 
-  plan Plan @default(FREE)
+  plan String @default("FREE")
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("subscriptions")
 }
 
 model Usage {
-  id           String       @id @default(cuid())
-  orgId        String       @unique
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @unique @map("organization_id")
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
-  postsCount    Int    @default(0)
-  mediaStorage  BigInt @default(0)
-  bandwidthUsed BigInt @default(0)
+  postsCount    Int    @default(0) @map("posts_count")
+  mediaStorage  BigInt @default(0) @map("media_storage")
+  bandwidthUsed BigInt @default(0) @map("bandwidth_used")
 
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("usages")
 }
 
 enum Plan {
@@ -400,17 +433,18 @@ enum PostStatus {
 }
 
 model Subscriber {
-  id           String           @id @default(cuid())
+  id           BigInt       @id @default(autoincrement())
   email        String
-  orgId        String
-  organization Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  status       SubscriberStatus @default(SUBSCRIBED)
-  token        String           @default(cuid())
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  orgId        BigInt       @map("organization_id")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  status       String       @default("SUBSCRIBED")
+  token        String
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
 
   @@unique([orgId, email])
   @@index([orgId])
+  @@map("subscribers")
 }
 
 enum SubscriberStatus {
@@ -420,65 +454,81 @@ enum SubscriberStatus {
 
 // SEO Management
 model Seo {
-  id              String   @id @default(cuid())
-  postId          String?  @unique
+  id              BigInt   @id @default(autoincrement())
+  postId          BigInt?  @unique @map("post_id")
   post            Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
   type            String   @default("post") // post, page, home
-  metaTitle       String?
-  metaDescription String?  @db.Text
-  canonicalUrl    String?
+  metaTitle       String?  @map("title")
+  metaDescription String?  @map("description") @db.Text
+  canonicalUrl    String?  @map("canonical_url")
   robots          String   @default("index, follow")
-  ogImage         String?
-  schemaJson      Json?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  ogImage         String?  @map("og_image")
+  schemaJson      Json?    @map("schema_json")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
   @@index([postId])
+  @@map("seo")
 }
 
 // URL Redirects
 model Redirect {
-  id        String   @id @default(cuid())
-  fromPath  String   @unique
-  toPath    String
-  type      Int      @default(301) // 301 or 302
-  hits      Int      @default(0)
-  active    Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @map("organization_id")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  fromPath     String       @map("from_path")
+  toPath       String       @map("to_path")
+  type         Int          @default(301) // 301 or 302
+  hits         Int          @default(0)
+  active       Boolean      @default(true)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
 
+  @@unique([orgId, fromPath])
   @@index([fromPath])
+  @@map("redirects")
 }
 
 // Analytics Tracking
 model Analytics {
-  id             String   @id @default(cuid())
-  postId         String?
+  id             BigInt   @id @default(autoincrement())
+  postId         BigInt?  @map("post_id")
   post           Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
   path           String
   views          Int      @default(0)
-  uniqueVisitors Int      @default(0)
+  uniqueVisitors Int      @default(0) @map("unique_visitors")
   device         String?
   browser        String?
   country        String?
   date           DateTime @db.Date
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
   @@index([postId])
   @@index([date])
   @@index([postId, date])
+  @@map("analytics")
 }
 
 // Search Queries Tracking
 model SearchQuery {
-  id            String   @id @default(cuid())
-  query         String
-  resultsCount  Int
-  clickedPostId String?
-  clickedPost   Post?    @relation(fields: [clickedPostId], references: [id], onDelete: SetNull)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id            BigInt  @id @default(autoincrement())
+  query         String  @unique
+  resultsCount  Int     @map("results_count")
+  clickedPostId BigInt? @map("post_id")
+  userId        BigInt? @map("user_id")
 
-  @@index([query])
+  clickedPost Post? @relation(fields: [clickedPostId], references: [id], onDelete: SetNull)
+  user        User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("search_queries")
+}
+
+model migrations {
+  id        Int    @id @default(autoincrement())
+  migration String @db.VarChar(255)
+  batch     Int
 }
